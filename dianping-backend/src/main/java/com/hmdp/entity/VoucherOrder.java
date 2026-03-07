@@ -12,24 +12,25 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 
+ *
  * </p>
  *
  * @author 虎哥
  * @since 2021-12-22
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
-@Accessors(chain = true)
+@EqualsAndHashCode(callSuper=false)
+@Accessors(chain=true)
 @TableName("tb_voucher_order")
 public class VoucherOrder implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
+     * 主键 generate this by snowflake algorithm
+     * try to write a id creater by redis when use multi table
      */
-    @TableId(value = "id", type = IdType.INPUT)
+    @TableId(value="id", type=IdType.INPUT)
     private Long id;
 
     /**

@@ -2,6 +2,7 @@ package com.hmdp.config;
 
 import com.hmdp.dto.Result;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.remoting.exception.RemotingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -11,7 +12,13 @@ public class WebExceptionAdvice {
 
     @ExceptionHandler(RuntimeException.class)
     public Result handleRuntimeException(RuntimeException e) {
-        log.error(e.toString(), e);
+        log.error(e.toString(),e);
         return Result.fail("服务器异常");
+    }
+
+    @ExceptionHandler(RemotingException.class)
+    public Result handlerMessageException(RuntimeException e) {
+        log.error(e.toString(),e);
+        return Result.fail("服务器异常2");
     }
 }
