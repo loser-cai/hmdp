@@ -16,10 +16,9 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 @RocketMQMessageListener(consumerGroup="cancel-order-group", topic="cancel-order-topic")
 public class OrderListener implements RocketMQListener<CancelOrder> {
     // check whether the order is canceld goto the db to check the order status
-
-    //@Lo
     @Override
     public void onMessage(CancelOrder message) {
         log.info("cancel order: {}",message);
+
     }
 }

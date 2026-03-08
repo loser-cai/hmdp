@@ -3,3 +3,5 @@ dianping-applet/**
 dianping-applet/
 notes
 docs
+tmp
+.DS_Store
