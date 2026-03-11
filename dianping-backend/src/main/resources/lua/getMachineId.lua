@@ -7,10 +7,10 @@
 local ip = ARGV[1];
 local expire_time = ARGV[2];
 for i = 1, 127 do
-    local var = redis.call('SETNX', 'machine' .. ":" .. i, ip, 'EX', expire_time)
+    local var = redis.call('SET', 'machine' .. ":" .. i, ip, 'NX', 'EX', expire_time)
     --print("Checking machine ID: " .. i)
     if var == 1 then
-        return i
+        return tonumber(i)
     end
 end
 return -1

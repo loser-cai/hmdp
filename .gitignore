@@ -5,3 +5,6 @@ notes
 docs
 tmp
 .DS_Store
+.vscode
+logs
+target

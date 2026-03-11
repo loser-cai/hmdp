@@ -1,0 +1,24 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+###
+
+GET http://localhost:9200/hotel/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "match": {
+      "name": "酒店"
+    }
+  },
+  "highlight": {
+    "fields": {
+      "name": {
+        "pre_tags": "<h1>",
+        "post_tags": "</h1>"
+      }
+    }
+  }
+}

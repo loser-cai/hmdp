@@ -1,22 +1,25 @@
 package com.hmdp.utils;
 
-import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
-import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-import java.util.Objects;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
+import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
+
+import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 
 /*
  * @Author: ganyi
@@ -28,10 +31,10 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 @Component
 public class SnowFlakeGenerator implements IdentifierGenerator {
+    @Autowired
     private StringRedisTemplate redisTemplate;
 
-
-    public static final int EXPIRE_TTL = 0;
+    public static final int EXPIRE_TTL = 60;
     public static final int REFRESH_TTL = 50;
     private DefaultRedisScript<Long> GET_MACHINE_ID_SCRIPT;
     private volatile AtomicLong seq = new AtomicLong(0);
@@ -55,8 +58,6 @@ public class SnowFlakeGenerator implements IdentifierGenerator {
         ClassPathResource resource = new ClassPathResource("lua/getMachineId.lua");
         //GET_MACHINE_ID_SCRIPT.setLocation(resource);
         GET_MACHINE_ID_SCRIPT = new DefaultRedisScript<>(new String(new FileInputStream(resource.getFile()).readAllBytes()),Long.class);
-        this.getMachineIdFromRedis();
-        this.renewMachineIdFromRedis();
     }
 
     @Override
@@ -77,7 +78,7 @@ public class SnowFlakeGenerator implements IdentifierGenerator {
     }
 
     //renew machine id from redis
-    public void renewMachineIdFromRedis() {
+    private void renewMachineIdFromRedis() {
         //start a new thread to renew the time;
         //    60 s every time 50 seconds to renew
         new Thread(()->{
@@ -99,16 +100,18 @@ public class SnowFlakeGenerator implements IdentifierGenerator {
         });
     }
 
+    @PostConstruct
     public void getMachineIdFromRedis() {
         //    get a free id from redis and return it
         //    we should quickly return it rather than send multi request
         //    write a lua script to get a free id and set the expire time for it
-        Long execute = redisTemplate.execute(GET_MACHINE_ID_SCRIPT,null,1,EXPIRE_TTL);
+        Long execute = redisTemplate.execute(GET_MACHINE_ID_SCRIPT,List.of(),startIp,String.valueOf(EXPIRE_TTL));
         if(Objects.equals(execute,-1)){
             System.exit(-1);
             return;
         }
         this.machineId = execute;
+        this.renewMachineIdFromRedis();
         log.info("get machine id:{}",machineId);
         return;
 
